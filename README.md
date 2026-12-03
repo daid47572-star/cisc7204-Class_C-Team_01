@@ -3,6 +3,8 @@
 Predicting adverse academic outcomes from early-course data in Portugal (UCI 697),
 the UK (OULAD) and Portugal at secondary level (UCI 320).
 
+**Public repository:** https://github.com/zoeychen6221-collab/cisc7204-Class_C-Team_01
+
 ## What is in this archive
 
 ```
@@ -16,9 +18,10 @@ README.md   this file
 requirements.txt
 ```
 
-Datasets A and C are included as plain CSV under `data/raw`. Dataset B (OULAD) is not committed
-because the click table alone is 453 MB uncompressed; fetch it once with the commands below.
-The submitted Moodle archive carries the same file as `data/raw/oulad_uci.zip`.
+Datasets A and C are included as plain CSV under `data/raw`. Dataset B is included as its
+original UCI archive (`data/raw/oulad_uci.zip`, 45 MB); unzip it once into `data/raw/oulad`
+before running the notebooks — the click table alone is 453 MB uncompressed. If you received
+the lightweight archive instead, download B with the commands below.
 
 ## Data
 
