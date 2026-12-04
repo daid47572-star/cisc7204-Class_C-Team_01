@@ -24,7 +24,6 @@ vle = vle[(vle.date >= 0) & (vle.date <= 97)].merge(
     on=["code_module", "code_presentation", "id_student"], how="left")
 vle["week"] = (vle.date // 7).clip(upper=13)
 vle["adverse"] = vle.final_result.isin(["Withdrawn", "Fail"])
-g = vle.groupby(["week", "adverse"]).sum_click.sum().unstack()
 fig, ax = plt.subplots(figsize=(6.6, 3.1))
 for flag, label, col in [(False, "Pass / Distinction", NAVY), (True, "Withdraw / Fail", RED)]:
     s = vle[vle.adverse == flag].groupby("week").sum_click.median()
@@ -34,8 +33,8 @@ for flag, label, col in [(False, "Pass / Distinction", NAVY), (True, "Withdraw /
     ax.fill_between(s.index, q1.values, q3.values, color=col, alpha=.15, lw=0)
 ax.axvline(30/7, color=GREY, ls="--", lw=.8); ax.text(30/7+0.1, ax.get_ylim()[1]*.92, "day 30", fontsize=7, color=GREY)
 ax.axvline(90/7, color=GREY, ls="--", lw=.8); ax.text(90/7+0.1, ax.get_ylim()[1]*.92, "day 90", fontsize=7, color=GREY)
-ax.set_xlabel("Week since module start"); ax.set_ylabel("Median weekly clicks per student-record")
-ax.set_title("F3  Engagement separates late, not early: click volume by outcome (Dataset B)")
+ax.set_xlabel("Week since module start"); ax.set_ylabel("Median clicks per recorded VLE row")
+ax.set_title("F3  Recorded click counts by week and outcome (Dataset B)")
 ax.legend(frameon=False, fontsize=8)
 fig.savefig(FIG / "F3_engagement.png"); plt.close(fig)
 
@@ -68,6 +67,7 @@ for j, d in enumerate(["A", "B"]):
             ax.axhline(base.y.mean(), color=GREY, ls="--", lw=.8)
             ax.set_xlabel("Recall"); ax.set_ylabel("Precision")
             ax.set_title(f"{'ABC'[j]}  PR (end-of-term horizon)")
+        ax.set(xlim=(0, 1), ylim=(0, 1.02))
         ax.legend(frameon=False, fontsize=7.5, loc="lower left" if metric=="roc" else "upper right")
 fig.suptitle("F4  Discrimination: models beat the base rate, trees only marginally", fontsize=10)
 fig.tight_layout()
@@ -88,9 +88,9 @@ for j, d in enumerate(["A", "B"]):
         ax.plot(xs, ys, "o-", color=col, ms=3.5, lw=1.4, label=f"{lab}  (Brier {np.mean((p-y)**2):.3f})")
     ax.set_xlim(0, 1); ax.set_ylim(0, 1)
     ax.set_xlabel("Predicted risk"); ax.set_ylabel("Observed adverse rate")
-    ax.set_title(f"{'ABC'[j]}  Reliability (HistGB, 10 equal-count bins)")
+    ax.set_title(f"{'ABC'[j]}  Reliability (HistGB, score-decile bins)")
     ax.legend(frameon=False, fontsize=7)
-fig.suptitle("F5  Calibration: ranking is good, probabilities need recalibration", fontsize=10)
+fig.suptitle("F5  Calibration within each cohort by prediction horizon", fontsize=10)
 fig.tight_layout()
 fig.savefig(FIG / "F5_calibration.png"); plt.close(fig)
 
@@ -133,7 +133,7 @@ for j, d in enumerate(["A", "B"]):
     ax.set_title(f"{'ABC'[j]}  Alert budget (HistGB, end of term 1)")
     ax.legend(frameon=False, fontsize=7.5)
 axes[0].set_ylabel("Share")
-fig.suptitle("F7  Utility: a 10% list captures a large share of adverse cases", fontsize=10)
+fig.suptitle("F7  A 10% alert budget captures about one fifth to one quarter of adverse cases", fontsize=10)
 fig.tight_layout(); fig.savefig(FIG / "F7_alert_budget.png"); plt.close(fig)
 
 # ---------- F8 subgroup gaps ----------
@@ -142,8 +142,7 @@ for d, groups in [("A", [("gender", ["F", "M"], lambda x: np.where(x.Gender == 1
                           ("age band", ["0-35", "35+"], lambda x: np.where(x["Age at enrollment"] < 35, "0-35", "35+")),
                           ("fee status", ["up to date", "not up to date"], lambda x: x["Tuition fees up to date"].map({1: "up to date", 0: "not up to date"}))]),
                     ("B", [("gender", ["F", "M"], lambda x: x.gender),
-                           ("age band", ["0-35", "35+"], lambda x: np.where(x.age_band == "0-35", "0-35", "35+")),
-                           ("disability", ["no", "yes"], lambda x: x.disability)])]:
+                           ("age band", ["0-35", "35+"], lambda x: np.where(x.age_band == "0-35", "0-35", "35+"))])]:
     df = get(d, "end", "histgb").copy()
     base = pd.read_csv(common.OUT / ("features_A.csv" if d == "A" else "features_B.csv"),
                        encoding="utf-8-sig" if d == "A" else None).reset_index(drop=True)
@@ -172,7 +171,7 @@ for j, d in enumerate(["A", "B"]):
     ax.axvline(.5, color=GREY, ls="--", lw=.8)
     ax.set_yticks(ypos, [f"{l} (n={n:,})" for l, n in zip(s.label, s.n)], fontsize=7.5)
     ax.set_xlim(.4, 1.0); ax.set_xlabel("AUC within subgroup")
-    ax.set_title(f"{'ABC'[j]}  Subgroup discrimination (HistGB, end of term)")
-fig.suptitle("F8  Who the model serves unevenly: subgroup AUC", fontsize=10)
+    ax.set_title(f"Dataset {d}")
+fig.suptitle("F8  Subgroup discrimination by cohort", fontsize=10)
 fig.tight_layout(); fig.savefig(FIG / "F8_subgroups.png"); plt.close(fig)
 print("figures done")

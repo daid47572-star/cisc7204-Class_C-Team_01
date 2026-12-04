@@ -17,8 +17,11 @@ a = common.load_a(); c = common.load_c()
 
 # ---- F1 outcome mix ----
 fig, ax = plt.subplots(figsize=(6.6, 2.9))
-rows = [("Dataset A (UCI 697, n=4,424)", [1421, 794, 2209], ["Dropout", "Enrolled", "Graduate"]),
-        ("Dataset C (UCI 320, n=1,044)", [230, 814], ["Failed G3<10", "Passed G3>=10"])]
+outcome_order = ["Dropout", "Enrolled", "Graduate"]
+a_counts = a["Target"].value_counts().reindex(outcome_order, fill_value=0).tolist()
+c_counts = c["adverse"].value_counts().reindex([1, 0], fill_value=0).tolist()
+rows = [(f"Dataset A (UCI 697, n={len(a):,})", a_counts, outcome_order),
+        (f"Dataset C (UCI 320, n={len(c):,})", c_counts, ["Failed G3<10", "Passed G3>=10"])]
 for i, (label, vals, names) in enumerate(rows):
     total = sum(vals); left = 0
     colors = [C_ADVERSE, C_MID, C_OK] if len(vals) == 3 else [C_ADVERSE, C_OK]

@@ -9,7 +9,7 @@ FIG = ROOT / "figures"
 
 A_PATH = RAW / "uci697.csv"
 C_MAT = RAW / "student-mat.csv"
-C_POR = RAW / "uci320.csv"
+C_POR = RAW / "student-por.csv"
 OULAD = RAW / "oulad"
 
 ENTRY_A = [
@@ -37,7 +37,7 @@ def load_a():
 
 def load_c():
     mat = pd.read_csv(C_MAT, sep=";")
-    por = pd.read_csv(C_POR, encoding="utf-8-sig")
+    por = pd.read_csv(C_POR, sep=";", encoding="utf-8-sig")
     mat["subject"] = "mathematics"
     por["subject"] = "portuguese"
     df = pd.concat([mat, por], ignore_index=True)

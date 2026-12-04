@@ -14,10 +14,7 @@ CAT = ["sex", "address", "famsize", "Pstatus", "Mjob", "Fjob", "reason", "guardi
 NUM = ["age", "Medu", "Fedu", "traveltime", "studytime", "failures", "famrel", "freetime",
        "goout", "Dalc", "Walc", "health", "absences"]
 
-mat = pd.read_csv(common.ROOT / "data/raw/student-mat.csv", sep=";")
-por = pd.read_csv(common.ROOT / "data/raw/student-por.csv", sep=";")
-df = pd.concat([mat.assign(subject="mathematics"), por.assign(subject="portuguese")], ignore_index=True)
-df["adverse"] = (df.G3 < 10).astype(int)
+df = common.load_c()
 df["G1z"] = df.groupby("subject").G1.transform(lambda s: (s - s.mean()) / s.std())
 
 def run(features):

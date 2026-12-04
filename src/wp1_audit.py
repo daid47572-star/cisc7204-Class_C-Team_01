@@ -1,13 +1,14 @@
 """WP1: audit three datasets -> output/audit_summary.json"""
 import json, pathlib
 import pandas as pd
+import common
 
 RAW = pathlib.Path("data/raw")
 OUT = pathlib.Path("output"); OUT.mkdir(exist_ok=True)
 
 A = pd.read_csv(RAW/"uci697.csv", encoding="utf-8-sig")
 B = pd.read_csv(RAW/"oulad"/"studentInfo.csv")
-C = pd.read_csv(RAW/"uci320.csv", encoding="utf-8-sig")
+C = common.load_c()
 
 summary = {}
 summary["A"] = {
@@ -27,6 +28,7 @@ summary["B"] = {
 }
 summary["C"] = {
     "rows": int(len(C)), "cols": int(C.shape[1]),
+    "records_by_subject": C["subject"].value_counts().to_dict(),
     "g3_lt10": int((C["G3"] < 10).sum()),
     "g3_ge10": int((C["G3"] >= 10).sum()),
     "missing_cells": int(C.isna().sum().sum()),
